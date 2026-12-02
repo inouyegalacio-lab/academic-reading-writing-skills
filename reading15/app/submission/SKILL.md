@@ -96,3 +96,9 @@ Minimal runnable example: run python /skills/weekly-skill/example.py from a scra
 rules.align(a,b) 用类型、标识符或相同定义作跨篇对齐；rules.extract_edges(source,para,text,entities) 只从显式英文 uses/measures 及过去式产生有向候选。提交前检查否定、从句和引用归属，人工接受的候选再交 query.run 做端点、来源和查询校验。
 
 本地对照基线：按同名合并、同段共现连边。比较是否保留不同样品及是否产生无依据边。 使用同一自建输入、预先指定的期望值；在作品根目录运行 python -B -S src/reproduce.py，查看 COMPARE 行。结果与适用边界见 characterization.json。这是机制对照，不能推算基础 Agent、三个正式案例的表现或正式评分。
+
+交付前运行 `python contract_check.py case.json result.json`（脚本位于技能目录）。输出空数组表示所检查字段和产物路径通过。错误路径中的数组下标从 0 开始。支持类型、枚举、必填键、字符串最短长度和数组元素检查。其他正式案例约束仍按题面逐项确认。
+
+## 候选边的论文归属
+
+候选关系仅使用归属当前论文的实体；未标来源的实体按调用者提供的当前篇清单处理。跨篇复用同名实体前需补来源。

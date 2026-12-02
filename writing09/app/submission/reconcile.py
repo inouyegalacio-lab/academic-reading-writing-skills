@@ -1,16 +1,30 @@
 """Resolve selected parameters against frozen JSON sources; Python 3.8+."""
 import json
+import math
 import sys
 import re
 from pathlib import Path
 
+def unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON field: {key}")
+        result[key] = value
+    return result
+
+def reject_constant(token):
+    raise ValueError(f"Non-finite JSON number: {token}")
+
 def resolve(root, ref):
     path=(root/ref["file"]).resolve()
     if root.resolve() not in path.parents: raise ValueError("Source outside input root")
-    node=json.loads(path.read_text(encoding="utf-8-sig"))
+    node=json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields, parse_constant=reject_constant)
     pointer=ref["pointer"]
-    if not pointer.startswith("/"): raise ValueError("Expected a JSON pointer")
-    for part in pointer[1:].split("/"):
+    if not isinstance(pointer,str) or (pointer and not pointer.startswith("/")):
+        raise ValueError("Expected a JSON pointer")
+    parts = pointer[1:].split("/") if pointer else []
+    for part in parts:
         if re.search(r"~(?![01])",part): raise ValueError("Invalid JSON pointer escape")
         key=part.replace("~1","/").replace("~0","~")
         if isinstance(node,list):
@@ -18,6 +32,8 @@ def resolve(root, ref):
             node=node[int(key)]
         else: node=node[key]
     if node is None or isinstance(node,(list,dict)): raise ValueError("Expected scalar evidence")
+    if isinstance(node, float) and not math.isfinite(node):
+        raise ValueError("Numeric evidence exceeds finite float range")
     return node
 
 def comparable(v):

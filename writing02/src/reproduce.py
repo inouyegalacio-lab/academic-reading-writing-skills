@@ -53,3 +53,23 @@ p=dict(case_id="formula",file="s",sentences=[dict(id="s",locator="p1",start=0,en
 checked,res=assemble("$x_1$",p)
 assert checked=="$x_1$" and any(f.get("check")=="protected" for f in res["uncertainty"])
 print("PASS: altered inline formula held out of final text.")
+
+from contract_check import check as check_delivery
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as output_dir:
+    output_dir = Path(output_dir)
+    case = {"case_id":"local"}
+    report = {"case_id":"local","status":"typo","sources":[],"uncertainty":[],
+              "changes":[],"artifacts":[],"result":{}}
+    assert any("$.status" in issue for issue in check_delivery(report, case, output_dir))
+    report["status"] = "success"
+    assert not check_delivery(report, case, output_dir)
+    report["artifacts"] = ["missing.txt"]
+    assert check_delivery(report, case, output_dir)
+    custom = dict(case, output_contract={"required":["answer"],"properties":{"answer":{"type":"integer"}}})
+    assert not check_delivery({"case_id":"local","answer":2}, custom, output_dir)
+    assert check_delivery({"case_id":"local","answer":True}, custom, output_dir)
+print("PASS invalid status, missing artifact, and case-specific output contract")
+
+assert "comparisons" in check("x ≤ 3 mV","x ≥ 3 mV")
+assert "comparisons" not in check("x ≤ 3 mV was sufficient.","x ≤ 3 mV sufficed.")

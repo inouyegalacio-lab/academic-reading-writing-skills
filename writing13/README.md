@@ -25,9 +25,13 @@ static_check.inspect_tex(main) 递归检查字面 input/include、重复 label �
 
 打开 build.json；区分 compiled 与 not_compiled。实编时检查最终 PDF 中标签、表格和裁切。 最终产物与来源映射分开保存。结构模板及逐项验收见 app/submission/SKILL.md，测量范围及失败处理见 characterization.json；src/reproduce.py 可在解包副本上运行。
 
-本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。自建样例的结果由自测脚本在本机输出。只打包明确文件与技能文本，不访问投递工具。
+本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。包内 app/submission/local-qa 是自建夹具记录，不能作为案例回答。只打包明确文件与技能文本，不访问投递工具。
 
 
 ## 安装目录自检
 
 平台安装后运行 `python -B -S /skills/weekly-skill/selfcheck.py`。此命令只验证已安装模块，使用临时目录和合成输入，不依赖仓库布局。正式案例请继续按题面处理真实材料并写入 /app/output。完整开发包中的 src/reproduce.py 用于本地回归，不是评测时的前置步骤。
+
+## 注释中的引用
+
+静态核验区分转义百分号和行末注释，避免把注释中的引用报成缺失。动态宏和逐字环境仍需结合真实编译日志复核。

@@ -13,6 +13,11 @@ number = re.compile(r"(?<![0-9.])[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?")
 citation = re.compile(r"\[\s*\d+(?:\s*[,–-]\s*\d+)*\s*\]")
 units = re.compile(r"(?<![A-Za-zµ])(?:mV|mA|mW|MHz|GHz|nm|mm|µm|µg|mg|mL|mol|kPa|MPa|K|°C|%)(?![A-Za-z])")
 
+quantity = re.compile(f"({number.pattern})" + r"\s*" + f"({units.pattern})")
+
+def quantities(text):
+    return Counter(quantity.findall(text))
+
 def audit(data):
     issues = []
     def flag(kind, key, detail):
@@ -33,6 +38,12 @@ def audit(data):
         for kind,pattern in (("numbers",number),("citations",citation),("units",units)):
             tokens=lambda s: Counter(re.sub(r"\s+","",v) for v in pattern.findall(s))
             if tokens(a)!=tokens(b): flag(kind,key,[dict(tokens(a)),dict(tokens(b))])
+        original_pairs, translated_pairs = quantities(a), quantities(b)
+        if original_pairs != translated_pairs:
+            def describe(pairs):
+                return [{"value": value, "unit": unit, "count": count}
+                        for (value, unit), count in sorted(pairs.items())]
+            flag("quantities", key, [describe(original_pairs), describe(translated_pairs)])
         for literal in row.get("protect",[]):
             if a.count(normalized(literal)) != b.count(normalized(literal)):
                 flag("protected",key,literal)

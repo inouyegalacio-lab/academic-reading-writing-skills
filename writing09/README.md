@@ -25,4 +25,8 @@ reconcile.reconcile(root,rows) 按 run/phase/object/name 选取同作用域的�
 
 从正文参数返回材料 file/pointer、run 和 phase；逐项检查 units、冲突和未解决项。 最终产物与来源映射分开保存。结构模板及逐项验收见 app/submission/SKILL.md，测量范围及失败处理见 characterization.json；src/reproduce.py 可在解包副本上运行。
 
-本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。自建样例的结果由自测脚本在本机输出。只打包明确文件与技能文本，不访问投递工具。
+本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。包内 app/submission/local-qa 是自建夹具记录，不能作为案例回答。只打包明确文件与技能文本，不访问投递工具。
+
+## 标量文件的来源指针
+
+空指针读取整个 JSON 标量；斜杠指针读取对象中名称为空的字段。若路径指向对象或数组，保留无法作为标量证据的错误。

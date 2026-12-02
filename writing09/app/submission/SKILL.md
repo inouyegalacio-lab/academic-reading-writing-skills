@@ -96,3 +96,9 @@ Minimal illustrative invocation: run python /skills/weekly-skill/example.py in a
 reconcile.reconcile(root,rows) 按 run/phase/object/name 选取同作用域的生效/配置/默认值。统一整数与等值浮点比较；布尔和字符串不作数值。坏指针或文件缺失只将受影响参数置 partial，保留其他行；看 unresolved 中的具体文件、指针和异常。
 
 本地对照基线：按 JSON 字面串比较；遇到首个坏键中断。测等值数值的分组数，以及损坏一阶段后另一阶段是否可核验。 使用同一自建输入、预先指定的期望值；在作品根目录运行 python -B -S src/reproduce.py，查看 COMPARE 行。结果与适用边界见 characterization.json。这是机制对照，不能推算基础 Agent、三个正式案例的表现或正式评分。
+
+交付前运行 `python contract_check.py case.json result.json`（脚本位于技能目录）。输出空数组表示所检查字段和产物路径通过。错误路径中的数组下标从 0 开始。支持类型、枚举、必填键、字符串最短长度和数组元素检查。其他正式案例约束仍按题面逐项确认。
+
+## 标量文件的来源指针
+
+空指针读取整个 JSON 标量；斜杠指针读取对象中名称为空的字段。若路径指向对象或数组，保留无法作为标量证据的错误。

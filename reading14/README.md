@@ -25,4 +25,8 @@ export.export(records) 产生 N-Quads；validate.validate(text,records['sources'
 
 head→三个具名图；provenance→source+location→原文；需单独复核断言是否受证据支持。 最终产物与来源映射分开保存。结构模板及逐项验收见 app/submission/SKILL.md，测量范围及失败处理见 characterization.json；src/reproduce.py 可在解包副本上运行。
 
-本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。自建样例的结果由自测脚本在本机输出。只打包明确文件与技能文本，不访问投递工具。
+本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。包内 app/submission/local-qa 是自建夹具记录，不能作为案例回答。只打包明确文件与技能文本，不访问投递工具。
+
+## 断言完整性
+
+每个断言图需要一个声明节点，其主语、宾语、陈述和适用范围须为非空文字，关系须为 IRI。引文是否支持该科学结论仍需审读。

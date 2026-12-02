@@ -52,3 +52,42 @@ if "--replay-zip" in sys.argv:
     if len(payload)>50 or sum(map(len,payload.values()))>2000000:raise ValueError("Archive exceeds replay budget")
     with zipfile.ZipFile(dest,"x",zipfile.ZIP_DEFLATED) as archive:
         for name,data in sorted(payload.items()):archive.writestr(name,data)
+
+from contract_check import check as check_delivery
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as output_dir:
+    output_dir = Path(output_dir)
+    case = {"case_id":"local"}
+    report = {"case_id":"local","status":"typo","sources":[],"uncertainty":[],
+              "changes":[],"artifacts":[],"result":{}}
+    assert any("$.status" in issue for issue in check_delivery(report, case, output_dir))
+    report["status"] = "success"
+    assert not check_delivery(report, case, output_dir)
+    report["artifacts"] = ["missing.txt"]
+    assert check_delivery(report, case, output_dir)
+    custom = dict(case, output_contract={"required":["answer"],"properties":{"answer":{"type":"integer"}}})
+    assert not check_delivery({"case_id":"local","answer":2}, custom, output_dir)
+    assert check_delivery({"case_id":"local","answer":True}, custom, output_dir)
+print("PASS invalid status, missing artifact, and case-specific output contract")
+
+def quantity_issues(target):
+    data = {"source":[{"id":"q","locator":"p2","text":"3 mV and 5 mg"}],
+            "translation":[{"id":"q","text":target}]}
+    return [item["kind"] for item in audit(data)]
+assert quantity_issues("5 mV 和 3 mg") == ["quantities"]
+assert not quantity_issues("5 mg 和 3 mV")
+print("PASS swapped value/unit pairs flagged; reordered intact pairs accepted")
+
+paired = align([sample,dict(sample,page=3)])
+assert len({r["id"] for r in paired}) == len(paired)
+for r in paired:
+    start,end = r["target_span"]
+    assert r["target_paragraph"][start:end] == r["translation"]
+assert all(r["target_span"] is None for r in align([p]))
+print("PASS bilingual character ranges and page-scoped paragraph IDs")
+
+from sentences import sentences
+quoted = 'She wrote “Signal fell.” It recovered.'
+parts = list(sentences(quoted))
+assert [row[2] for row in parts] == ['She wrote “Signal fell.”','It recovered.']
+assert all(quoted[a:b] == t for a,b,t in parts)

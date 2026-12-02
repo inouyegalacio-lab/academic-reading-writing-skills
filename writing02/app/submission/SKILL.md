@@ -40,3 +40,9 @@ changes 逐句记录 id、locator、start、end、before、proposed、after、ty
 
 ## 本地对照
 在作品根运行 python -B -S src/reproduce.py。自建中英夹具注入压力单位大小写变化、限定词消失及未改句术语漂移，以直接替换且不扫描术语为基线。详见 characterization.json。无正式案例答案或人工盲评分。
+
+交付前运行 `python contract_check.py case.json result.json`（脚本位于技能目录）。输出空数组表示所检查字段和产物路径通过。错误路径中的数组下标从 0 开始。支持类型、枚举、必填键、字符串最短长度和数组元素检查。其他正式案例约束仍按题面逐项确认。
+
+## 比较方向保护
+
+润色将 ≤ 改为 ≥ 等显式比较符变化会进入复核。由上下文表达的比较关系仍需逐句检查。

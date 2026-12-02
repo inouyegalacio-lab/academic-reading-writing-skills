@@ -10,7 +10,10 @@ def inspect_tex(main):
         if root not in p.parents or not p.is_file():
             missing.append(str(p));continue
         visited.add(p)
-        text=re.sub(r"(?<!\\)%[^\n]*","",p.read_text(encoding="utf-8",errors="replace"))
+        raw = p.read_text(encoding="utf-8",errors="replace")
+        # Consume a control symbol before deciding whether a percent starts a comment.
+        text = re.sub(r"\\[^\n]|%[^\n]*",
+                      lambda match: "" if match[0].startswith("%") else match[0],raw)
         labels+=re.findall(r"\\label\{([^{}]+)\}",text)
         refs+=re.findall(r"\\(?:ref|eqref|autoref)\{([^{}]+)\}",text)
         for name in re.findall(r"\\(?:input|include)\{([^{}]+)\}",text):

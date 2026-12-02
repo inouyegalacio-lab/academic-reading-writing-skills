@@ -91,3 +91,11 @@ Illustrative call: source.txt contains “Only coated samples were measured.” 
 relocate.ordered_blocks([{width,rows}]) 处理每页坐标行；relocate.relocate(old,quote,new_blocks) 仅当同一文档新版本有唯一命中时给出新地址；保留原 anchor 和 candidates；对更新后的块重跑 anchors.verify。
 
 本地对照基线：逐行阅读和固定页码。比较顺序正确行数及插入封面后的定位恢复。 使用同一自建输入、预先指定的期望值；在作品根目录运行 python -B -S src/reproduce.py，查看 COMPARE 行。结果与适用边界见 characterization.json。这是机制对照，不能推算基础 Agent、三个正式案例的表现或正式评分。
+
+交付前运行 `python contract_check.py case.json result.json`（脚本位于技能目录）。输出空数组表示所检查字段和产物路径通过。错误路径中的数组下标从 0 开始。支持类型、枚举、必填键、字符串最短长度和数组元素检查。其他正式案例约束仍按题面逐项确认。
+
+核验笔记和跨页重定位使用同一引文匹配规则。含数值的引文要保留数字、正负号、小数点及单位上下文。若不同页出现同一句，查看所有候选后再确认。改变实验条件或否定词也可能改变含义，核对时应阅读引文所在的完整句子。
+
+## 笔记标识核验
+
+核验器逐条报告缺失、空白和非文本标识，同时继续检查同批其他笔记。

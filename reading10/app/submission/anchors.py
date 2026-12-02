@@ -8,6 +8,24 @@ from pathlib import Path
 def norm(s):
     return " ".join(unicodedata.normalize("NFC", s).split())
 
+def contains_quote(passage, quote):
+    """Match normalized text while preserving Latin token and numeric boundaries."""
+    q = norm(quote)
+    if not q:
+        return False
+    latin_token = r"[A-Za-z0-9_µμ]"
+    prefix = ""
+    suffix = ""
+    if re.match(latin_token, q[0]):
+        prefix = rf"(?<!{latin_token})"
+    if q[0].isdigit():
+        prefix += r"(?<![.+−-])(?<![0-9],)"
+    if re.match(latin_token, q[-1]):
+        suffix = rf"(?!{latin_token})"
+    if q[-1].isdigit():
+        suffix += r"(?![.,][0-9])"
+    return re.search(prefix + re.escape(q) + suffix, norm(passage)) is not None
+
 def index(text):
     blocks = {}
     for p,page in enumerate(text.split("\f"),1):
@@ -20,16 +38,20 @@ def verify(blocks, notes):
     seen=set()
     issues=[]
     for n in notes:
-        key=n["id"]
-        if key in seen: issues.append([key,"duplicate note ID"])
-        seen.add(key)
+        key=n.get("id")
+        if not isinstance(key, str) or not key.strip():
+            issues.append([key,"empty or invalid note ID"])
+        elif key in seen:
+            issues.append([key,"duplicate note ID"])
+        else:
+            seen.add(key)
         if not n.get("claim","").strip(): issues.append([key,"empty claim"])
         if not n.get("evidence"): issues.append([key,"missing evidence"])
         for e in n.get("evidence",[]):
             anchor=e["anchor"]
             quote=norm(e["quote"])
             if anchor not in blocks: issues.append([key,"unknown anchor",anchor])
-            elif not quote or quote not in norm(blocks[anchor]):
+            elif not contains_quote(blocks[anchor], quote):
                 issues.append([key,"quote mismatch",anchor])
     return issues
 

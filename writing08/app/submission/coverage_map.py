@@ -10,5 +10,8 @@ def uncovered(draft,data):
     out=[]
     for m in re.finditer(b"\x00+",bytes(marked)):
         a,b=m.span();t=draft[a:b]
-        if re.search(r"\w",t):out.append((a,b,t.strip()))
+        if re.search(r"\w",t):
+            start = a + len(t) - len(t.lstrip())
+            end = b - (len(t) - len(t.rstrip()))
+            out.append((start,end,draft[start:end]))
     return out

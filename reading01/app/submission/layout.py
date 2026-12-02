@@ -85,7 +85,7 @@ def aligned(rows,page):
     if run:runs.append(run)
     out=[]
     for run in runs:
-        if len(run)<3 or sum(any(re.fullmatch(r"[±−+\d.eE% -]+",t) for b,t in line) for line in run)<2:continue
+        if len(run)<3 or sum(any(re.search(r"\d",t) and re.fullmatch(r"[±−+\d.eE% -]+",t) for b,t in line) for line in run)<2:continue
         cells=[dict(row=i,column=j,rowspan=1,colspan=1,page=page,bbox=b,text=t,anchor=[t]) for i,line in enumerate(run) for j,(b,t) in enumerate(line)]
         out.append(dict(method="aligned_candidate",page=page,bbox=box(sum(run,[])),anchor=[c["text"] for c in cells],cells=cells))
     return out
@@ -111,7 +111,14 @@ def assemble(pages):
             unusual=p.get("math_boxes",[])
             if re.search(r"[=∑∫≈≤≥]",t) or (b in unusual and (b[0]>.15*w or b[2]-b[0]<.65*w)):
                 res["formulas"].append(dict(rec,raw=t,number=label[1] if label else None,crop=None,ocr=None))
-        res["tables"]=ruled(body,p.get("segments",[]),n) or aligned(body,n)
+        grids = ruled(body,p.get("segments",[]),n)
+        def inside_grid(row):
+            bounds = row[0]
+            x,y = (bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2
+            return any(left <= x <= right and top <= y <= bottom
+                       for left,top,right,bottom in (grid["bbox"] for grid in grids))
+        remaining = [row for row in body if not inside_grid(row)]
+        res["tables"] = sorted(grids + aligned(remaining,n),key=lambda table:table["bbox"][1])
         if out and res["lines"] and out[-1]["lines"]:
             prev=out[-1]["lines"][-1]; first=res["lines"][0]
             duplicate=first["text"]==prev["text"]

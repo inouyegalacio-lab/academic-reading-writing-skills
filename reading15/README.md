@@ -25,4 +25,8 @@ rules.align(a,b) 用类型、标识符或相同定义作跨篇对齐；rules.ext
 
 每个节点/边按独立 source_id+paragraph_id 回查 quote；至少三条查询保留返回子图。 最终产物与来源映射分开保存。结构模板及逐项验收见 app/submission/SKILL.md，测量范围及失败处理见 characterization.json；src/reproduce.py 可在解包副本上运行。
 
-本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。自建样例的结果由自测脚本在本机输出。只打包明确文件与技能文本，不访问投递工具。
+本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。包内 app/submission/local-qa 是自建夹具记录，不能作为案例回答。只打包明确文件与技能文本，不访问投递工具。
+
+## 候选边的论文归属
+
+候选关系仅使用归属当前论文的实体；未标来源的实体按调用者提供的当前篇清单处理。跨篇复用同名实体前需补来源。

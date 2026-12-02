@@ -92,3 +92,9 @@ head→三个具名图；provenance→source+location→原文；需单独复核
 export.export(records) 产生 N-Quads；validate.validate(text,records['sources']) 回读四图、三条图链接、断言元数据和证据来源。例：python -c "import json;from export import export;from validate import validate;d=json.load(open('example.json',encoding='utf-8-sig'));print(validate(export(d),d['sources']))"（在技能目录运行）。
 
 本地对照基线：只验每行终止符。两种人为损坏的输出，比较能否识别图断链与错误引文。 使用同一自建输入、预先指定的期望值；在作品根目录运行 python -B -S src/reproduce.py，查看 COMPARE 行。结果与适用边界见 characterization.json。这是机制对照，不能推算基础 Agent、三个正式案例的表现或正式评分。
+
+交付前运行 `python contract_check.py case.json result.json`（脚本位于技能目录）。输出空数组表示所检查字段和产物路径通过。错误路径中的数组下标从 0 开始。支持类型、枚举、必填键、字符串最短长度和数组元素检查。其他正式案例约束仍按题面逐项确认。
+
+## 断言完整性
+
+每个断言图需要一个声明节点，其主语、宾语、陈述和适用范围须为非空文字，关系须为 IRI。引文是否支持该科学结论仍需审读。

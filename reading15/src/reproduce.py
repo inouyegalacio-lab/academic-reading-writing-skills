@@ -55,3 +55,41 @@ if "--replay-zip" in sys.argv:
     if len(payload)>50 or sum(map(len,payload.values()))>2000000:raise ValueError("Archive exceeds replay budget")
     with zipfile.ZipFile(dest,"x",zipfile.ZIP_DEFLATED) as archive:
         for name,data in sorted(payload.items()):archive.writestr(name,data)
+
+assert align(g["nodes"][0], g["nodes"][1]) == "distinct"
+for failure in ("repeated endpoint", "unrelated evidence"):
+    bad = deepcopy(g)
+    corpus = deepcopy(c)
+    decision = bad["alignment"][0]
+    if failure == "repeated endpoint":
+        decision["nodes"][1] = decision["nodes"][0]
+    else:
+        corpus["B"]["J2"] = "Background from another section."
+        decision["evidence"][1] = dict(source_id="B",paragraph_id="J2",quote=corpus["B"]["J2"])
+    try:
+        run(corpus, bad, q)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(failure)
+print("PASS cross-paper alignment checks endpoint identity and mention provenance")
+
+from contract_check import check as check_delivery
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as output_dir:
+    output_dir = Path(output_dir)
+    case = {"case_id":"local"}
+    report = {"case_id":"local","status":"typo","sources":[],"uncertainty":[],
+              "changes":[],"artifacts":[],"result":{}}
+    assert any("$.status" in issue for issue in check_delivery(report, case, output_dir))
+    report["status"] = "success"
+    assert not check_delivery(report, case, output_dir)
+    report["artifacts"] = ["missing.txt"]
+    assert check_delivery(report, case, output_dir)
+    custom = dict(case, output_contract={"required":["answer"],"properties":{"answer":{"type":"integer"}}})
+    assert not check_delivery({"case_id":"local","answer":2}, custom, output_dir)
+    assert check_delivery({"case_id":"local","answer":True}, custom, output_dir)
+print("PASS invalid status, missing artifact, and case-specific output contract")
+
+for foreign in [dict(objects[0],source_id="S2"),dict(id="z",label="Meter",evidence=[{"source_id":"S2"}])]:
+    assert not extract_edges("S1","P1","Meter measures drift.",[foreign,objects[1]])

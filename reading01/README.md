@@ -25,9 +25,13 @@ extract.extract(pdf,assets) → {pages,status,provenance,uncertainty}；layout.a
 
 物理页+bbox+anchor；将同页坐标叠加原图，重点核查跨栏线、空格和空单元格。 最终产物与来源映射分开保存。结构模板及逐项验收见 app/submission/SKILL.md，测量范围及失败处理见 characterization.json；src/reproduce.py 可在解包副本上运行。
 
-本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。自建样例的结果由自测脚本在本机输出。只打包明确文件与技能文本，不访问投递工具。
+本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。包内 app/submission/local-qa 是自建夹具记录，不能作为案例回答。只打包明确文件与技能文本，不访问投递工具。
 
 
 ## 安装目录自检
 
 平台安装后运行 `python -B -S /skills/weekly-skill/selfcheck.py`。此命令只验证已安装模块，使用临时目录和合成输入，不依赖仓库布局。正式案例请继续按题面处理真实材料并写入 /app/output。完整开发包中的 src/reproduce.py 用于本地回归，不是评测时的前置步骤。
+
+## 同页混排表格
+
+按边框坐标提取有线表，再在剩余文本中识别无框表候选。只有横线或占位符的行不能单独作为数值列证据。无框表仍需对照原页确认。

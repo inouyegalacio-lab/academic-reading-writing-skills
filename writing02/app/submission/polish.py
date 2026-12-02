@@ -7,6 +7,7 @@ from pathlib import Path
 
 PATTERNS = {
     "quantities": r"[+−-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?:[ \t]*(?:%|‰|°C|MPa|mPa|Pa|mV|µM|μM|mM|mg|kg|nm|mm|ms|Hz|kPa|MPa|mL|mol))?",
+    "comparisons": r"<=|>=|!=|≤|≥|≠|<|>|≈",
     "references": r"\\(?:cite\w*|ref|eqref|autoref)\s*(?:\[[^\]]*\]\s*)*\{[^{}]*\}|\[\d+(?:\s*[,–-]\s*\d+)*\]|(?:Fig(?:ure)?\.?|Table|Eq\.?|图|表)\s*\d+[a-zA-Z]?",
     "qualifiers": r"\b(?:may|might|suggests?|only|not|unlikely|associated|causes?|approximately|significantly)\b|可能|仅|未|不显著|显著|相关|导致|约",
 }

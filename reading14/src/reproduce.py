@@ -53,3 +53,30 @@ if "--replay-zip" in sys.argv:
 
 m=deepcopy(d);m["claims"].append(dict(m["claims"][0],id="C2"))
 assert validate(export(m),m["sources"])["graphs"]==8
+
+from contract_check import check as check_delivery
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as output_dir:
+    output_dir = Path(output_dir)
+    case = {"case_id":"local"}
+    report = {"case_id":"local","status":"typo","sources":[],"uncertainty":[],
+              "changes":[],"artifacts":[],"result":{}}
+    assert any("$.status" in issue for issue in check_delivery(report, case, output_dir))
+    report["status"] = "success"
+    assert not check_delivery(report, case, output_dir)
+    report["artifacts"] = ["missing.txt"]
+    assert check_delivery(report, case, output_dir)
+    custom = dict(case, output_contract={"required":["answer"],"properties":{"answer":{"type":"integer"}}})
+    assert not check_delivery({"case_id":"local","answer":2}, custom, output_dir)
+    assert check_delivery({"case_id":"local","answer":True}, custom, output_dir)
+print("PASS invalid status, missing artifact, and case-specific output contract")
+
+from export import V
+for predicate in ("subject","object","relation"):
+    broken = "\n".join(line for line in s.splitlines() if "<"+V+predicate+">" not in line)
+    try:
+        validate(broken,d["sources"])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Missing assertion field accepted: "+predicate)

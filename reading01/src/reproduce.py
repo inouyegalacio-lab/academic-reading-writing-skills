@@ -111,3 +111,36 @@ if fitz:
         assert eq["raw"]=="x = 3 (1)" and eq["number"]=="1" and Path(eq["crop"]).stat().st_size>0
         assert eq["ocr"] is None and res["status"]=="partial" and any("page 2 OCR" in u for u in res["uncertainty"])
         print("PASS actual formula crop and explicit page-level OCR dependency failure")
+
+from contract_check import check as check_delivery
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as output_dir:
+    output_dir = Path(output_dir)
+    case = {"case_id":"local"}
+    report = {"case_id":"local","status":"typo","sources":[],"uncertainty":[],
+              "changes":[],"artifacts":[],"result":{}}
+    assert any("$.status" in issue for issue in check_delivery(report, case, output_dir))
+    report["status"] = "success"
+    assert not check_delivery(report, case, output_dir)
+    report["artifacts"] = ["missing.txt"]
+    assert check_delivery(report, case, output_dir)
+    custom = dict(case, output_contract={"required":["answer"],"properties":{"answer":{"type":"integer"}}})
+    assert not check_delivery({"case_id":"local","answer":2}, custom, output_dir)
+    assert check_delivery({"case_id":"local","answer":True}, custom, output_dir)
+print("PASS invalid status, missing artifact, and case-specific output contract")
+
+from layout import aligned
+def sample_grid(values):
+    return [([x, y, x+20, y+8], value) for y, pair in enumerate(values,10)
+            for x,value in zip((10,100),pair)]
+def spaced_grid(values):
+    return [([b[0],b[1]*12,b[2],b[1]*12+8],t) for b,t in sample_grid(values)]
+assert not aligned(spaced_grid([("A","-"),("B","-"),("C","-")]),1)
+assert aligned(spaced_grid([("item","mass"),("B","2"),("C","3")]),1)
+
+both = dict(grid,rows=grid["rows"] + [
+    ([x,y,x+18,y+7],t) for y,pair in [(110,("Sample","Yield")),(123,("A","12")),(136,("B","15"))]
+    for x,t in zip((12,78),pair)])
+tables = assemble([both])[0]["tables"]
+assert [t["method"] for t in tables] == ["rulings","aligned_candidate"]
+assert tables[1]["anchor"] == ["Sample","Yield","A","12","B","15"]

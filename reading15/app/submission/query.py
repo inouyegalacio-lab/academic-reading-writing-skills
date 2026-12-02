@@ -34,7 +34,20 @@ def run(corpus,g,queries):
     for a in g.get("alignment",[]):
         if a["decision"] not in ("shared_concept","distinct","unresolved") or not a["reason"].strip(): raise ValueError("Invalid alignment")
         if any(n not in nodes for n in a["nodes"]): raise ValueError("Unknown alignment node")
-        if len(evidence(a,corpus))<2: raise ValueError("Cross-paper decision requires both sources")
+        endpoints = a["nodes"]
+        if len(endpoints) != 2 or endpoints[0] == endpoints[1]:
+            raise ValueError("Alignment requires two different nodes")
+        evidence(a, corpus)
+        # A shorter quote may identify the same mention inside a stored sentence.
+        def supported_sources(node_id):
+            return {item["source_id"] for item in a["evidence"]
+                    for mention in nodes[node_id]["evidence"]
+                    if item["source_id"] == mention["source_id"]
+                    and item["paragraph_id"] == mention["paragraph_id"]
+                    and (mention["quote"] in item["quote"] or item["quote"] in mention["quote"])}
+        left, right = map(supported_sources, endpoints)
+        if not any(x != y for x in left for y in right):
+            raise ValueError("Alignment lacks evidence for both nodes in different papers")
     answers=[]
     for q in queries:
         mode=q["mode"]

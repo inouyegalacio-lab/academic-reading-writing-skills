@@ -29,7 +29,14 @@ def validate(text,sources):
             group={a,p,i,head}
             if len(group)!=4 or not group<=graphs.keys() or used&group:raise ValueError("Missing, shared or overlapping named graph")
             used.update(group)
-            if not any(pred==V+"statement" for _,pred,_ in graphs[a]):raise ValueError("Empty claim")
+            claims = {subj for subj,pred,_ in graphs[a] if pred == V+"statement"}
+            if len(claims) != 1:
+                raise ValueError("Expected one claim per assertion graph")
+            claim = next(iter(claims))
+            for field in ("subject","object","statement","scope"):
+                if not one(a,claim,V+field).strip():
+                    raise ValueError("Empty assertion field: "+field)
+            one(a,claim,V+"relation",True)
             one(i,root,V+"recordId")
             doc=one(p,a,PROV+"wasDerivedFrom",True)
             ids=[json.loads(x) for x in objects(p,doc,DCT+"identifier") if json.loads(x) in sources]

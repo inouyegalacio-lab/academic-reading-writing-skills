@@ -10,7 +10,11 @@ def format_article(r,style):
     def author(a):
         initials=[w[0].upper() for w in a.get("given","").split() if w]
         if not initials:return a["family"]
-        if style=="APA7":return a["family"]+", "+" ".join(c+"." for c in initials)
+        if style=="APA7":
+            given = a.get("given","").split()
+            groups = ["-".join(part[0].upper()+"." for part in word.split("-") if part)
+                      for word in given]
+            return a["family"]+", "+" ".join(groups)
         return a["family"].upper()+" "+" ".join(initials)
     names=list(map(author,authors)); issue=f'({r["issue"]})' if r.get("issue") else ""
     if style=="APA7":

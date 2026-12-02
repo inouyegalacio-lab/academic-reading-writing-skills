@@ -97,3 +97,9 @@ Minimal illustrative invocation: run python /skills/weekly-skill/example.py in a
 audit.audit(draft,data) 同时检查 quote、locator、引文和成稿覆盖。coverage_map.uncovered(draft,data) 返回未覆盖原文区间；纯标题/过渡/参考文献可在 exclusions 中给 kind、唯一 span 和 reason，禁止借排除隐藏实质论断。
 
 本地对照基线：仅检查已登记句能否在稿中找到。分别在结尾添加未登记英文句和中文分句，测漏检。 使用同一自建输入、预先指定的期望值；在作品根目录运行 python -B -S src/reproduce.py，查看 COMPARE 行。结果与适用边界见 characterization.json。这是机制对照，不能推算基础 Agent、三个正式案例的表现或正式评分。
+
+交付前运行 `python contract_check.py case.json result.json`（脚本位于技能目录）。输出空数组表示所检查字段和产物路径通过。错误路径中的数组下标从 0 开始。支持类型、枚举、必填键、字符串最短长度和数组元素检查。其他正式案例约束仍按题面逐项确认。
+
+## 缺失主张定位
+
+未映射文本返回字符起止位置，使用 draft[start:end] 可还原同一片段。起点包含，终点不含。

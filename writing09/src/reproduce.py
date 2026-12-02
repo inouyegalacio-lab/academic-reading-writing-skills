@@ -61,3 +61,50 @@ if "--replay-zip" in sys.argv:
     if len(payload)>50 or sum(map(len,payload.values()))>2000000:raise ValueError("Archive exceeds replay budget")
     with zipfile.ZipFile(dest,"x",zipfile.ZIP_DEFLATED) as archive:
         for name,data in sorted(payload.items()):archive.writestr(name,data)
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    rows = fixture(root)
+    broken = root / "ambiguous.json"
+    rows[0]["sources"] = [dict(file=broken.name, pointer="/value", kind="effective")]
+    for raw, reason in [
+        ('{"value":4,"value":8}', "Duplicate JSON field"),
+        ('{"value":NaN}', "Non-finite JSON number"),
+        ('{"value":1e999}', "finite float range"),
+    ]:
+        broken.write_text(raw, encoding="utf-8")
+        affected, unaffected = reconcile(root, rows)
+        assert affected["status"] == "partial" and affected["value"] is None
+        assert reason in affected["unresolved"][0]["error"]
+        assert unaffected["status"] == "effective" and unaffected["value"] == 8
+print("PASS ambiguous or non-finite configurations isolated from verified runs")
+
+from contract_check import check as check_delivery
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as output_dir:
+    output_dir = Path(output_dir)
+    case = {"case_id":"local"}
+    report = {"case_id":"local","status":"typo","sources":[],"uncertainty":[],
+              "changes":[],"artifacts":[],"result":{}}
+    assert any("$.status" in issue for issue in check_delivery(report, case, output_dir))
+    report["status"] = "success"
+    assert not check_delivery(report, case, output_dir)
+    report["artifacts"] = ["missing.txt"]
+    assert check_delivery(report, case, output_dir)
+    custom = dict(case, output_contract={"required":["answer"],"properties":{"answer":{"type":"integer"}}})
+    assert not check_delivery({"case_id":"local","answer":2}, custom, output_dir)
+    assert check_delivery({"case_id":"local","answer":True}, custom, output_dir)
+print("PASS invalid status, missing artifact, and case-specific output contract")
+
+from reconcile import resolve
+with tempfile.TemporaryDirectory() as td:
+    work = Path(td)
+    src = work/"scalar.json"
+    src.write_text("16",encoding="utf-8")
+    assert resolve(work,{"file":src.name,"pointer":""}) == 16
+    src.write_text('{"":3}',encoding="utf-8")
+    assert resolve(work,{"file":src.name,"pointer":"/"}) == 3
+    try:
+        resolve(work,{"file":src.name,"pointer":""})
+    except ValueError: pass
+    else: raise AssertionError("Container accepted as scalar")

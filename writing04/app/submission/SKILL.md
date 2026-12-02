@@ -95,3 +95,9 @@ Minimal illustrative invocation: draft.txt contains "First {{cite:x}}. Second {{
 无 formatted 的条目可指定 plan.style=APA7 或 GB/T7714-2015；styles.format_article(record,style) 输入 authors[{family,given}]、year/title/journal/volume/issue/pages 及可选 doi。compile_doc 从唯一引文占位符按首次出现顺序生成编号。APA7 支持常规括号著者年份及同名消歧提示；同年后缀须经核实后填写 year_suffix。
 
 本地对照基线：只保留标题的引用条目。比较两种期刊条目在已知输入下与人工列出的期望字符串是否一致。 使用同一自建输入、预先指定的期望值；在作品根目录运行 python -B -S src/reproduce.py，查看 COMPARE 行。结果与适用边界见 characterization.json。这是机制对照，不能推算基础 Agent、三个正式案例的表现或正式评分。
+
+交付前运行 `python contract_check.py case.json result.json`（脚本位于技能目录）。输出空数组表示所检查字段和产物路径通过。错误路径中的数组下标从 0 开始。支持类型、枚举、必填键、字符串最短长度和数组元素检查。其他正式案例约束仍按题面逐项确认。
+
+## 连字符作者名
+
+APA 期刊条目保留给定名中的连字符，例如 Min-Jae Hye Lee 写作 Lee, M.-J. H.。姓名字段须由调用者区分姓与名。

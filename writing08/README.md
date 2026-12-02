@@ -25,4 +25,8 @@ audit.audit(draft,data) 同时检查 quote、locator、引文和成稿覆盖。c
 
 双向检查：引文回到来源，全文反向扫描回台账。即使覆盖完整仍要核对推论强度。 最终产物与来源映射分开保存。结构模板及逐项验收见 app/submission/SKILL.md，测量范围及失败处理见 characterization.json；src/reproduce.py 可在解包副本上运行。
 
-本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。自建样例的结果由自测脚本在本机输出。只打包明确文件与技能文本，不访问投递工具。
+本地重放包：在作品根目录运行 `python -B -S src/reproduce.py --replay-zip NEW.zip`（目标必须不存在）。解压至新目录后再次运行 `python -B -S src/reproduce.py`。包内 app/submission/local-qa 是自建夹具记录，不能作为案例回答。只打包明确文件与技能文本，不访问投递工具。
+
+## 缺失主张定位
+
+未映射文本返回字符起止位置，使用 draft[start:end] 可还原同一片段。起点包含，终点不含。
