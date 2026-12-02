@@ -1,0 +1,50 @@
+{
+  "scope": "本地自建输入；非正式评测、非基础 Agent 对照。",
+  "baseline": "按同名合并、同段共现连边",
+  "comparison": "比较是否保留不同样品及是否产生无依据边。",
+  "deviations_from_paper": [
+    {
+      "target": "different physical instances correctly separated",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "比较是否保留不同样品及是否产生无依据边。",
+      "evidence_artifact": "local-comparison"
+    },
+    {
+      "target": "unsupported co-occurrence edges",
+      "actual_value": 0,
+      "reference_value": 0,
+      "baseline_value": 1,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "比较是否保留不同样品及是否产生无依据边。",
+      "evidence_artifact": "local-comparison"
+    }
+  ],
+  "envelope": [
+    {
+      "param": "tested input and interpretation",
+      "description": "每篇使用自己的 JATS 段号；实例跨篇区分。抽取器仅覆盖明确命名的英语论元和有限动词。"
+    },
+    {
+      "param": "规模",
+      "description": "未测最大页数、吞吐量和正式案例分布。"
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "跨篇同名样品",
+      "symptom": "同名节点会合并实验条件",
+      "handling": "区分实例，记录 distinct。"
+    },
+    {
+      "condition": "同段共现",
+      "symptom": "缺少显式动词及方向",
+      "handling": "跳过候选或标 unresolved。"
+    }
+  ],
+  "source_check": "每个节点/边按独立 source_id+paragraph_id 回查 quote；至少三条查询保留返回子图。"
+}

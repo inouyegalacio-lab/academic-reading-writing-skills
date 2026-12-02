@@ -1,0 +1,50 @@
+{
+  "scope": "本地自建输入；非正式评测、非基础 Agent 对照。",
+  "baseline": "逐行阅读和固定页码",
+  "comparison": "比较顺序正确行数及插入封面后的定位恢复。",
+  "deviations_from_paper": [
+    {
+      "target": "correct positions in row-first or column-first order",
+      "actual_value": 4,
+      "reference_value": 4,
+      "baseline_value": 2,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "比较顺序正确行数及插入封面后的定位恢复。",
+      "evidence_artifact": "local-comparison"
+    },
+    {
+      "target": "source quote recovered after cover inserted",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "比较顺序正确行数及插入封面后的定位恢复。",
+      "evidence_artifact": "local-comparison"
+    }
+  ],
+  "envelope": [
+    {
+      "param": "tested input and interpretation",
+      "description": "纯文本 form-feed 分页，或传入横排 2–3 栏坐标行；自测为双栏和新增封面，要求同一来源版本链。"
+    },
+    {
+      "param": "规模",
+      "description": "未测最大页数、吞吐量和正式案例分布。"
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "同一引文重复",
+      "symptom": "在多页定位到相同片段",
+      "handling": "返回全部候选并标 ambiguous。"
+    },
+    {
+      "condition": "换版改写",
+      "symptom": "旧引文无唯一命中",
+      "handling": "保留旧版本与 missing 记录，不静默移页。"
+    }
+  ],
+  "source_check": "笔记 ID→source_id→新旧块地址→逐字引文；统计无证据与歧义项。"
+}

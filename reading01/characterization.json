@@ -1,0 +1,55 @@
+{
+  "scope": "本地自建输入；非正式评测、非基础 Agent 对照。",
+  "baseline": "按纵坐标交错读行",
+  "comparison": "逐行命中金标位置数。夹具给同一组包围框；没有测裸 pdftotext 的真实准确率。",
+  "deviations_from_paper": [
+    {
+      "target": "2-column correct positions",
+      "actual_value": 6,
+      "reference_value": 6,
+      "baseline_value": 2,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "逐行命中金标位置数。夹具给同一组包围框；没有测裸 pdftotext 的真实准确率。",
+      "evidence_artifact": "local-comparison"
+    },
+    {
+      "target": "3-column correct positions",
+      "actual_value": 9,
+      "reference_value": 9,
+      "baseline_value": 3,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "逐行命中金标位置数。夹具给同一组包围框；没有测裸 pdftotext 的真实准确率。",
+      "evidence_artifact": "local-comparison"
+    }
+  ],
+  "envelope": [
+    {
+      "param": "tested input and interpretation",
+      "description": "合成样页实测 2–3 横排栏；真实合成 PDF 另测双栏与有线表头。可保留 Unicode，不承诺竖排、任意语种 OCR 或无限页数。页数无硬编码上限；大件需分批并保留物理页偏移。"
+    },
+    {
+      "param": "规模",
+      "description": "未测最大页数、吞吐量和正式案例分布。"
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "无 PDF 解析后端",
+      "symptom": "无法取得坐标文本",
+      "handling": "输出 partial、空 pages 及缺失命令。"
+    },
+    {
+      "condition": "扫描页或损坏字体",
+      "symptom": "无字、替换字符或私用区异常",
+      "handling": "保留原行；尝试 TSV；失败记录页、错误和裁剪。"
+    },
+    {
+      "condition": "非规则表/上下标",
+      "symptom": "格线缺失、相邻字形错序",
+      "handling": "保留原图与未经归一化原文，人工确认。"
+    }
+  ],
+  "source_check": "物理页+bbox+anchor；将同页坐标叠加原图，重点核查跨栏线、空格和空单元格。"
+}

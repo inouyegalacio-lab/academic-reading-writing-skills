@@ -1,0 +1,50 @@
+{
+  "scope": "本地自建输入；非正式评测、非基础 Agent 对照。",
+  "baseline": "按 JSON 字面串比较；遇到首个坏键中断",
+  "comparison": "测等值数值的分组数，以及损坏一阶段后另一阶段是否可核验。",
+  "deviations_from_paper": [
+    {
+      "target": "numeric representations classified as distinct",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 2,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "测等值数值的分组数，以及损坏一阶段后另一阶段是否可核验。",
+      "evidence_artifact": "local-comparison"
+    },
+    {
+      "target": "remaining verified phase after bad pointer",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "测等值数值的分组数，以及损坏一阶段后另一阶段是否可核验。",
+      "evidence_artifact": "local-comparison"
+    }
+  ],
+  "envelope": [
+    {
+      "param": "tested input and interpretation",
+      "description": "标量 JSON 参数，单位在比较前人工对齐。不能推断未记录的有效值、版本或实验状态。"
+    },
+    {
+      "param": "规模",
+      "description": "未测最大页数、吞吐量和正式案例分布。"
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "相同优先级的有效值不一致",
+      "symptom": "无法唯一决定实际参数",
+      "handling": "conflict，值为空，保留各来源。"
+    },
+    {
+      "condition": "坏指针/缺文件",
+      "symptom": "某阶段无法解析",
+      "handling": "该行 partial，记录路径、原始错误，其他阶段继续。"
+    }
+  ],
+  "source_check": "从正文参数返回材料 file/pointer、run 和 phase；逐项检查 units、冲突和未解决项。"
+}

@@ -1,0 +1,50 @@
+{
+  "scope": "本地自建输入；非正式评测、非基础 Agent 对照。",
+  "baseline": "只保留标题的引用条目",
+  "comparison": "比较两种期刊条目在已知输入下与人工列出的期望字符串是否一致。",
+  "deviations_from_paper": [
+    {
+      "target": "APA7 article rendered exactly",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "比较两种期刊条目在已知输入下与人工列出的期望字符串是否一致。",
+      "evidence_artifact": "local-comparison"
+    },
+    {
+      "target": "GB/T7714-2015 article rendered exactly",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "比较两种期刊条目在已知输入下与人工列出的期望字符串是否一致。",
+      "evidence_artifact": "local-comparison"
+    }
+  ],
+  "envelope": [
+    {
+      "param": "tested input and interpretation",
+      "description": "常规期刊条目、纯文本书目；APA 斜体、复杂姓名、书籍和特例应由目标 CSL/人工处理。"
+    },
+    {
+      "param": "规模",
+      "description": "未测最大页数、吞吐量和正式案例分布。"
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "文献字段缺失",
+      "symptom": "条目无法完整格式化",
+      "handling": "返回缺失字段；保留原始记录。"
+    },
+    {
+      "condition": "参考键未知/重复引文点",
+      "symptom": "无法生成唯一映射",
+      "handling": "停止该次编排，核实稳定 ID 后重排。"
+    }
+  ],
+  "source_check": "正文标记→出现位置→稳定文献 ID→作者/年份/题名；检查一次调序和一次删除。"
+}

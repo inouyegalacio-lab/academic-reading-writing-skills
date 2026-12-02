@@ -1,0 +1,50 @@
+{
+  "scope": "本地自建输入；非正式评测、非基础 Agent 对照。",
+  "baseline": "无编译日志时只扫日志",
+  "comparison": "自建源码各含一个缺标签和一个重复标签，对比不依赖引擎时的检出数。",
+  "deviations_from_paper": [
+    {
+      "target": "undefined label before compilation",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "自建源码各含一个缺标签和一个重复标签，对比不依赖引擎时的检出数。",
+      "evidence_artifact": "local-comparison"
+    },
+    {
+      "target": "duplicate label before compilation",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "自建源码各含一个缺标签和一个重复标签，对比不依赖引擎时的检出数。",
+      "evidence_artifact": "local-comparison"
+    }
+  ],
+  "envelope": [
+    {
+      "param": "tested input and interpretation",
+      "description": "实编需指定工具链；纯标准库模式只验证静态文本，不展开宏、验证字体或估计实际页数。"
+    },
+    {
+      "param": "规模",
+      "description": "未测最大页数、吞吐量和正式案例分布。"
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "无引擎/驱动",
+      "symptom": "无法产生当次 PDF",
+      "handling": "not_compiled；保存静态结果、命令和错误。"
+    },
+    {
+      "condition": "条件宏、动态 label",
+      "symptom": "静态正则无法判定实际编号",
+      "handling": "获得工具链后实编、核最终日志和视觉版式。"
+    }
+  ],
+  "source_check": "打开 build.json；区分 compiled 与 not_compiled。实编时检查最终 PDF 中标签、表格和裁切。"
+}

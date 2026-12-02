@@ -1,0 +1,42 @@
+{
+  "scope": "local synthetic comparison only",
+  "deviations_from_paper": [
+    {
+      "target": "Hedge and pressure unit retained",
+      "actual_value": 2,
+      "reference_value": 2,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "Synthetic bilingual fixture; direct replacement without safeguards."
+    },
+    {
+      "target": "Unchanged sentence with terminology drift flagged",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "Synthetic bilingual fixture; direct replacement without safeguards."
+    }
+  ],
+  "envelope": [
+    {
+      "param": "decoded UTF-8, English and Chinese, explicit sentence boundaries and glossary"
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "Scientific token drift",
+      "symptom": "Held edit; original retained"
+    },
+    {
+      "condition": "Stale or incomplete inventory",
+      "symptom": "failed result with location/reason"
+    },
+    {
+      "condition": "Implicit semantic change",
+      "symptom": "May escape literal checks; requires reading in context"
+    }
+  ]
+}

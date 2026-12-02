@@ -1,0 +1,50 @@
+{
+  "scope": "本地自建输入；非正式评测、非基础 Agent 对照。",
+  "baseline": "仅检查已登记句能否在稿中找到",
+  "comparison": "分别在结尾添加未登记英文句和中文分句，测漏检。",
+  "deviations_from_paper": [
+    {
+      "target": "omitted sentence detected",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "分别在结尾添加未登记英文句和中文分句，测漏检。",
+      "evidence_artifact": "local-comparison"
+    },
+    {
+      "target": "omitted clause detected",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "分别在结尾添加未登记英文句和中文分句，测漏检。",
+      "evidence_artifact": "local-comparison"
+    }
+  ],
+  "envelope": [
+    {
+      "param": "tested input and interpretation",
+      "description": "纯文本或 Markdown，支持中英文 Unicode 区间；唯一逐字 span，重复句需加上下文。"
+    },
+    {
+      "param": "规模",
+      "description": "未测最大页数、吞吐量和正式案例分布。"
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "成稿新增分句",
+      "symptom": "稿件→台账反查存在空洞",
+      "handling": "返回字符区间、原文和待审 ID。"
+    },
+    {
+      "condition": "贡献只有他引",
+      "symptom": "缺少 own 类型支持",
+      "handling": "标记并回到本研究图表/方法查证。"
+    }
+  ],
+  "source_check": "双向检查：引文回到来源，全文反向扫描回台账。即使覆盖完整仍要核对推论强度。"
+}

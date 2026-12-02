@@ -1,0 +1,50 @@
+{
+  "scope": "本地自建输入；非正式评测、非基础 Agent 对照。",
+  "baseline": "只验每行终止符",
+  "comparison": "两种人为损坏的输出，比较能否识别图断链与错误引文。",
+  "deviations_from_paper": [
+    {
+      "target": "dangling graph detection versus line terminator check",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "两种人为损坏的输出，比较能否识别图断链与错误引文。",
+      "evidence_artifact": "local-comparison"
+    },
+    {
+      "target": "false quote detection versus line terminator check",
+      "actual_value": 1,
+      "reference_value": 1,
+      "baseline_value": 0,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "两种人为损坏的输出，比较能否识别图断链与错误引文。",
+      "evidence_artifact": "local-comparison"
+    }
+  ],
+  "envelope": [
+    {
+      "param": "tested input and interpretation",
+      "description": "只接受本导出器产生的 IRI 和普通字符串 N-Quads 子集。非通用 RDF 解析器、无远程发布。"
+    },
+    {
+      "param": "规模",
+      "description": "未测最大页数、吞吐量和正式案例分布。"
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "断言图链接悬空",
+      "symptom": "图头引用不存在的图",
+      "handling": "validate 抛出结构异常，隔离该记录。"
+    },
+    {
+      "condition": "引文与 locator 不对应",
+      "symptom": "引文不存在于指定段",
+      "handling": "拒绝该证据；重新查阅原材料。"
+    }
+  ],
+  "source_check": "head→三个具名图；provenance→source+location→原文；需单独复核断言是否受证据支持。"
+}

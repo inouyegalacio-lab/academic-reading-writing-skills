@@ -1,0 +1,50 @@
+{
+  "scope": "本地自建输入；非正式评测、非基础 Agent 对照。",
+  "baseline": "段号作唯一证据键；zip 截短不等长句表",
+  "comparison": "比较可区分条目数和进入错位审查的条目数。",
+  "deviations_from_paper": [
+    {
+      "target": "paragraph locator versus sentence IDs",
+      "actual_value": 2,
+      "reference_value": 2,
+      "baseline_value": 1,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "比较可区分条目数和进入错位审查的条目数。",
+      "evidence_artifact": "local-comparison"
+    },
+    {
+      "target": "source sentences retained on count mismatch",
+      "actual_value": 2,
+      "reference_value": 2,
+      "baseline_value": 1,
+      "metric": "exact_match",
+      "score": 1,
+      "explanation": "比较可区分条目数和进入错位审查的条目数。",
+      "evidence_artifact": "local-comparison"
+    }
+  ],
+  "envelope": [
+    {
+      "param": "tested input and interpretation",
+      "description": "已测英文原句、简体中文译文、两句一个段落；按段输入，无 PDF 页数假设。缩略语规则有限，等句数也可能错位。"
+    },
+    {
+      "param": "规模",
+      "description": "未测最大页数、吞吐量和正式案例分布。"
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "句数不等",
+      "symptom": "按序配对会漏句",
+      "handling": "保留源句、整段目标和 review。"
+    },
+    {
+      "condition": "同词不同义",
+      "symptom": "全局译名误用",
+      "handling": "用 glossary 的 ids 限定；复核 scope。"
+    }
+  ],
+  "source_check": "用页、段、区间切回原句并逐条核对限定词；同义改写需解释。"
+}

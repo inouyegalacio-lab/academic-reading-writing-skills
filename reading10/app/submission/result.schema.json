@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "阅读10 · 可重定位笔记：无更具体案例约定时的结果封套",
+  "type": "object",
+  "required": [
+    "case_id",
+    "status",
+    "sources",
+    "uncertainty",
+    "changes",
+    "result"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "success",
+        "partial",
+        "undetermined",
+        "failed"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "file",
+          "locator"
+        ]
+      }
+    },
+    "uncertainty": {
+      "type": "array"
+    },
+    "changes": {
+      "type": "array"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "outline": {},
+        "notes": {},
+        "card": {},
+        "index": {}
+      }
+    }
+  }
+}
